@@ -1,0 +1,52 @@
+# CFM-WG Frontend – Dark Theme & Animation Redesign
+
+将前端改为赛博朋克风格的深色主题，加入粒子背景、玻璃拟态卡片、流光动画等炫酷视觉效果，同时保持与华为云 2核2G 服务器 Dockerfile 部署兼容（静态产物由 nginx 直接 serve，无额外运行时开销）。
+
+## Proposed Changes
+
+### Frontend
+
+#### [NEW] [index.css](file:///d:/CFMWG/cfm-wg-app(1)/frontend/src/index.css)
+新建全局样式文件，包含：
+- CSS 变量色板（深蓝/紫色/青色 neon 配色）
+- `@keyframes` 动画：`pulse-glow`、`float`、`slide-in`、`blink`、`shimmer`、`spin-slow`、`particle-drift`
+- 全局 `body` 深色背景 (`#060612`)、字体 (Inter via Google Fonts)
+- 滚动条深色美化
+- 通用工具类：`.glass-card`、`.neon-btn`、`.badge`
+
+#### [MODIFY] [index.js](file:///d:/CFMWG/cfm-wg-app(1)/frontend/src/index.js)
+- 添加 `import './index.css'` 使全局样式生效
+
+#### [MODIFY] [App.jsx](file:///d:/CFMWG/cfm-wg-app(1)/frontend/src/App.jsx)
+全面改造所有组件内联样式，遵循新的深色设计系统：
+
+| 组件 | 改造内容 |
+|------|---------|
+| **LoginPage** | Canvas 粒子动画背景、玻璃拟态登录卡片、输入框 neon focus 光晕、按钮悬停光效 |
+| **Navbar** | 毛玻璃顶栏 + 左侧流光标题、活动页面下划线动画、悬停按钮高亮 |
+| **DashboardPage** | 深色玻璃 InfoCard、数字计数动画、快速开始区域 neon border |
+| **AssistantPage** | 深色聊天气泡、用户消息右侧渐变气泡、流式打字光标动画加强、工具调用卡片动画展开 |
+| **ModelZooPage** | 深色卡片网格、hover 上浮效果、创建弹窗毛玻璃 |
+| **TrainingPage + GenerationPage** | 深色表单面板、训练进度条 neon 颜色、任务卡片状态徽章 |
+| **EvaluationPage** | 结果卡片数据可视化 neon 风格 |
+| **TaskList** | 进度条动态闪光动画 |
+
+### Dockerfile / Docker Compose（不变）
+
+Dockerfile.frontend 仍使用 `node:18-alpine` 构建、`nginx:alpine` serve 静态文件。新增的 CSS 将随构建打包进 `/app/build`，nginx 直接提供，**无任何额外内存开销**，与 `256M` 内存限制完全兼容。
+
+## Verification Plan
+
+### Build Verification
+在 `d:\CFMWG\cfm-wg-app(1)\frontend` 目录下运行：
+```
+npm run build
+```
+确认无报错，`build/` 目录生成成功。
+
+### Visual Verification
+启动本地开发服务器：
+```
+npm start
+```
+使用浏览器子代理截图验证各页面（LoginPage、DashboardPage、AssistantPage、ModelZooPage、TrainingPage、GenerationPage、EvaluationPage）的深色主题和动画效果。

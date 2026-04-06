@@ -1,0 +1,35 @@
+# ============================================
+# CFM-WG Backend Dockerfile
+# CPU-only deployment for 2-core 2G server
+# ============================================
+
+FROM python:3.10-slim
+
+LABEL maintainer="CFM-WG Team"
+
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install CPU-only PyTorch first (saves ~1GB vs GPU version)
+RUN pip install --no-cache-dir \
+    torch==2.1.2+cpu torchvision==0.16.2+cpu \
+    --index-url https://download.pytorch.org/whl/cpu
+
+# Install other dependencies
+COPY backend/requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy backend code
+COPY backend/ .
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+EXPOSE 8091
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8091", "--workers", "1"]

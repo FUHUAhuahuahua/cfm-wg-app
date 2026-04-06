@@ -1,0 +1,42 @@
+# ============================================
+# CFM-WG Docker Compose
+# CPU-only deployment for Huawei Cloud 2-core 2G
+# ============================================
+
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: cfm-wg-backend
+    restart: unless-stopped
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/.env:/app/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+    deploy:
+      resources:
+        limits:
+          memory: 1536M  # Leave ~500M for frontend + OS
+          cpus: "1.5"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: cfm-wg-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
